@@ -4,6 +4,7 @@
 #include <iostream>
 
 #include "linked_list.hpp"
+#include "list_tasks.hpp"
 
 namespace {
 
@@ -13,6 +14,10 @@ void print_list(const aisd::LinkedList<int>& list) {
 
 void report_error(const std::exception& error) {
     std::cout << "caught exception: " << error.what() << '\n';
+}
+
+const char* bool_text(bool value) {
+    return value ? "true" : "false";
 }
 
 }  // namespace
@@ -57,6 +62,31 @@ int main() {
     const std::size_t removed = numbers.delete_node(100);
     std::cout << "removed nodes with value 100: " << removed << '\n';
     print_list(numbers);
+
+    // Practical task: the cyclic list is printed completely and destroyed
+    // safely, and the cycle is found by the free has_cycle() function.
+    aisd::LinkedList<int> cyclic(numbers);
+    aisd::make_cycle(cyclic, 2);
+    std::cout << "cyclic list: " << cyclic << '\n';
+    std::cout << "has_cycle(cyclic): " << bool_text(aisd::has_cycle(cyclic))
+              << '\n';
+    std::cout << "has_cycle(numbers): " << bool_text(aisd::has_cycle(numbers))
+              << '\n';
+
+    aisd::LinkedList<int> linear_copy(cyclic);
+    std::cout << "copy of the cyclic list: " << linear_copy
+              << ", has_cycle: " << bool_text(aisd::has_cycle(linear_copy))
+              << '\n';
+
+    try {
+        cyclic.push_tail(0);
+    } catch (const std::exception& error) {
+        report_error(error);
+    }
+
+    aisd::break_cycle(cyclic);
+    std::cout << "after break_cycle: " << cyclic
+              << ", has_cycle: " << bool_text(aisd::has_cycle(cyclic)) << '\n';
 
     try {
         copy[copy.size()] = 0;

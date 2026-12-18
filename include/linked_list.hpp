@@ -48,10 +48,19 @@ public:
 private:
     Node<T>* node_at(std::size_t index) const;
     void check_index(std::size_t index) const;
+    void ensure_linear() const;
+
+    // A cycle can only be created through make_cycle(), which is a free
+    // function from list_tasks.hpp.
+    template <typename U>
+    friend void make_cycle(LinkedList<U>& list, std::size_t index);
+    template <typename U>
+    friend void break_cycle(LinkedList<U>& list) noexcept;
 
     Node<T>* head_ = nullptr;
     Node<T>* tail_ = nullptr;
     std::size_t size_ = 0;
+    bool cycled_ = false;
 };
 
 // Printing is bounded by the stored element count, so the operator never
@@ -121,6 +130,7 @@ LinkedList<T>::~LinkedList() {
 
 template <typename T>
 void LinkedList<T>::push_tail(const T& value) {
+    ensure_linear();
     Node<T>* node = new Node<T>(value);
     if (tail_ != nullptr) {
         tail_->next = node;
@@ -137,6 +147,7 @@ void LinkedList<T>::push_tail(const LinkedList& other) {
     if (&other == this) {
         throw std::invalid_argument("push_tail: cannot append a list to itself");
     }
+    ensure_linear();
     const Node<T>* current = other.head_;
     for (std::size_t index = 0; index < other.size_; ++index) {
         push_tail(current->value);
@@ -146,6 +157,7 @@ void LinkedList<T>::push_tail(const LinkedList& other) {
 
 template <typename T>
 void LinkedList<T>::push_head(const T& value) {
+    ensure_linear();
     Node<T>* node = new Node<T>(value, head_);
     head_ = node;
     if (tail_ == nullptr) {
@@ -160,6 +172,7 @@ void LinkedList<T>::push_head(const LinkedList& other) {
     if (&other == this) {
         throw std::invalid_argument("push_head: cannot prepend a list to itself");
     }
+    ensure_linear();
     for (std::size_t index = other.size_; index > 0; --index) {
         push_head(other.node_at(index - 1)->value);
     }
@@ -167,6 +180,7 @@ void LinkedList<T>::push_head(const LinkedList& other) {
 
 template <typename T>
 void LinkedList<T>::pop_heads() {
+    ensure_linear();
     if (head_ == nullptr) {
         throw std::logic_error("pop_heads: the list is empty");
     }
@@ -181,6 +195,7 @@ void LinkedList<T>::pop_heads() {
 
 template <typename T>
 void LinkedList<T>::pop_tails() {
+    ensure_linear();
     if (head_ == nullptr) {
         throw std::logic_error("pop_tails: the list is empty");
     }
@@ -200,6 +215,7 @@ void LinkedList<T>::pop_tails() {
 
 template <typename T>
 std::size_t LinkedList<T>::delete_node(const T& value) {
+    ensure_linear();
     std::size_t removed = 0;
     while (head_ != nullptr && head_->value == value) {
         Node<T>* old_head = head_;
@@ -249,6 +265,15 @@ void LinkedList<T>::check_index(std::size_t index) const {
     }
 }
 
+// Structural changes are only defined for a linear list.
+template <typename T>
+void LinkedList<T>::ensure_linear() const {
+    if (cycled_) {
+        throw std::logic_error(
+            "LinkedList: the list is cyclic, mutation is not allowed");
+    }
+}
+
 template <typename T>
 Node<T>* LinkedList<T>::node_at(std::size_t index) const {
     Node<T>* current = head_;
@@ -274,6 +299,7 @@ void LinkedList<T>::clear() noexcept {
     head_ = nullptr;
     tail_ = nullptr;
     size_ = 0;
+    cycled_ = false;
 }
 
 template <typename T>
@@ -281,6 +307,7 @@ void LinkedList<T>::swap(LinkedList& other) noexcept {
     std::swap(head_, other.head_);
     std::swap(tail_, other.tail_);
     std::swap(size_, other.size_);
+    std::swap(cycled_, other.cycled_);
 }
 
 }  // namespace aisd
