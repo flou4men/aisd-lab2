@@ -8,7 +8,7 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 
 if(MSVC)
     # Assignment requirement: the maximum warning level for MSVC.
-    add_compile_options(/W4 /permissive- /utf-8)
+    add_compile_options(/W4 /permissive- /utf-8 /EHsc)
 else()
     # Assignment requirement: the strict warning set for GCC and Clang.
     add_compile_options(-Wall -Wextra -Wconversion -Wpedantic)
