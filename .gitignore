@@ -1,49 +1,12 @@
-# Build trees (never commit compilation artifacts)
-build/
-bin/
-obj/
-out/
-cmake-build-*/
-CMakeFiles/
-CMakeCache.txt
-cmake_install.cmake
-CTestTestfile.cmake
-Testing/
-
-# Compiled binaries and intermediate files
 *.exe
-*.dll
-*.lib
-*.exp
-*.ilk
-*.pdb
-*.obj
+*.out
 *.o
-*.tlog
-*.idb
-*.map
-*.pch
-*.ipch
-
-# Visual Studio user-specific state
-.vs/
-*.user
-*.suo
-*.sdf
-*.VC.db
-*.VC.opendb
-*.vcxproj.user
-*.vcxproj.filters.user
-*.aps
-
-# Editor and OS noise
-.vscode/
+*.obj
+*.pdb
+*.ilk
+build/
+out/
+cmake-build-debug/
 .idea/
-*.code-workspace
-Thumbs.db
-desktop.ini
-.DS_Store
-
-# Test and tooling leftovers
-*.log
-Testing/Temporary/
+.vscode/
+.vs/
