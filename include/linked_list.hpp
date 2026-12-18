@@ -19,7 +19,9 @@ template <typename T>
 class LinkedList {
 public:
     LinkedList() noexcept = default;
+    LinkedList(const LinkedList& other);
     LinkedList(std::size_t count, T min_value, T max_value, unsigned int seed);
+    LinkedList& operator=(const LinkedList& other);
     ~LinkedList();
 
     void push_tail(const T& value);
@@ -29,6 +31,12 @@ public:
 
     void pop_heads();
     void pop_tails();
+    std::size_t delete_node(const T& value);
+
+    // Index access throws std::out_of_range for a linear list when the index
+    // is outside [0, size()).
+    T& operator[](std::size_t index);
+    const T& operator[](std::size_t index) const;
 
     std::size_t size() const noexcept { return size_; }
     bool empty() const noexcept { return size_ == 0; }
@@ -39,6 +47,7 @@ public:
 
 private:
     Node<T>* node_at(std::size_t index) const;
+    void check_index(std::size_t index) const;
 
     Node<T>* head_ = nullptr;
     Node<T>* tail_ = nullptr;
@@ -85,6 +94,24 @@ LinkedList<T>::LinkedList(std::size_t count, T min_value, T max_value,
         static_assert(std::is_arithmetic_v<T>,
                       "random filling requires an arithmetic value type");
     }
+}
+
+template <typename T>
+LinkedList<T>::LinkedList(const LinkedList& other) {
+    const Node<T>* current = other.head_;
+    for (std::size_t index = 0; index < other.size_; ++index) {
+        push_tail(current->value);
+        current = current->next;
+    }
+}
+
+template <typename T>
+LinkedList<T>& LinkedList<T>::operator=(const LinkedList& other) {
+    if (this != &other) {
+        LinkedList<T> copy(other);
+        swap(copy);
+    }
+    return *this;
 }
 
 template <typename T>
@@ -169,6 +196,57 @@ void LinkedList<T>::pop_tails() {
     new_tail->next = nullptr;
     tail_ = new_tail;
     --size_;
+}
+
+template <typename T>
+std::size_t LinkedList<T>::delete_node(const T& value) {
+    std::size_t removed = 0;
+    while (head_ != nullptr && head_->value == value) {
+        Node<T>* old_head = head_;
+        head_ = head_->next;
+        delete old_head;
+        --size_;
+        ++removed;
+    }
+    if (head_ == nullptr) {
+        tail_ = nullptr;
+        return removed;
+    }
+    Node<T>* current = head_;
+    while (current->next != nullptr) {
+        if (current->next->value == value) {
+            Node<T>* removed_node = current->next;
+            current->next = removed_node->next;
+            if (removed_node == tail_) {
+                tail_ = current;
+            }
+            delete removed_node;
+            --size_;
+            ++removed;
+        } else {
+            current = current->next;
+        }
+    }
+    return removed;
+}
+
+template <typename T>
+T& LinkedList<T>::operator[](std::size_t index) {
+    check_index(index);
+    return node_at(index)->value;
+}
+
+template <typename T>
+const T& LinkedList<T>::operator[](std::size_t index) const {
+    check_index(index);
+    return node_at(index)->value;
+}
+
+template <typename T>
+void LinkedList<T>::check_index(std::size_t index) const {
+    if (index >= size_) {
+        throw std::out_of_range("LinkedList: index is out of range");
+    }
 }
 
 template <typename T>
