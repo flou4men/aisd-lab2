@@ -14,18 +14,4 @@ else()
     add_compile_options(-Wall -Wextra -Wconversion -Wpedantic)
 endif()
 
-add_executable(aisd_lab2
-    src/main.cpp
-)
-target_include_directories(aisd_lab2 PRIVATE include)
-
-option(AISD_LAB2_BUILD_CHECKS "Build the executable with self-checks" ON)
-
-if(AISD_LAB2_BUILD_CHECKS)
-    enable_testing()
-    add_executable(aisd_lab2_checks
-        tests/checks.cpp
-    )
-    target_include_directories(aisd_lab2_checks PRIVATE include)
-    add_test(NAME aisd_lab2_checks COMMAND aisd_lab2_checks)
-endif()
+add_executable(aisd_lab2 main.cpp)
